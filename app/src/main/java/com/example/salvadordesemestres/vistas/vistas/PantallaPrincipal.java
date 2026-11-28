@@ -20,6 +20,8 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
 
 import com.example.salvadordesemestres.R;
 
@@ -50,6 +52,7 @@ public class PantallaPrincipal extends AppCompatActivity implements SensorEventL
     private SensorManager sensorManager;
     private Sensor acelerometro;
     private long ultimaVezAgitado = 0;
+    String ultimaClaveFirebase = "";
 
 
     @Override
@@ -157,22 +160,18 @@ public class PantallaPrincipal extends AppCompatActivity implements SensorEventL
         btnIrHistorial.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                String notaPersonalizada = etDescripcionFinal.getText().toString().trim();
+
+                if (!notaPersonalizada.isEmpty() && !ultimaClaveFirebase.isEmpty()) {
+                    DatabaseReference mDatabase = FirebaseDatabase.getInstance("https://salvadordesemestres-9d9fb-default-rtdb.firebaseio.com").getReference("sesiones");
+                    mDatabase.child(ultimaClaveFirebase).child("descripcion").setValue(notaPersonalizada); // sin tilde para que coincida con el POJO
+                    ultimaClaveFirebase = "";
+                }
+
                 if (!ultimoTemaTerminado.isEmpty()) {
-
-                    ultimaDescrpcion = etDescripcionFinal.getText().toString().trim();
-                    if (ultimaDescrpcion.isEmpty()) {
-                        ultimaDescrpcion = "no sabes que estudiaste";
-                    }
-
-                    android.content.SharedPreferences preferencias = getSharedPreferences("MisSesiones", MODE_PRIVATE);
-                    String correoActual = preferencias.getString("correoUsuario", "");
-
-                    com.example.salvadordesemestres.vistas.db.UsuarioDbHelper dbHelper = new com.example.salvadordesemestres.vistas.db.UsuarioDbHelper(PantallaPrincipal.this);
-                    dbHelper.insertarSesion(correoActual, ultimoTemaTerminado, ultimaDescrpcion, ultimoTiempoTerminado);
-
-                    String registro = ultimoTemaTerminado + " | " + ultimaDescrpcion + " | " + ultimoTiempoTerminado;
+                    String notaFinal = notaPersonalizada.isEmpty() ? "Sesión completada" : notaPersonalizada;
+                    String registro = ultimoTemaTerminado + " | " + notaFinal + " | " + ultimoTiempoTerminado;
                     DatosGlobales.historialCompleto.add(registro);
-
                     ultimoTemaTerminado = "";
                 }
 
@@ -215,16 +214,34 @@ public class PantallaPrincipal extends AppCompatActivity implements SensorEventL
                 ultimoTemaTerminado = temaActual;
                 ultimoTiempoTerminado = tiempoElegidoString + " Minutos";
                 etDescripcionFinal.setVisibility(View.VISIBLE);
+
                 DatosGlobales.totalSesiones++;
                 DatosGlobales.totalMinutos = DatosGlobales.totalMinutos + Integer.parseInt(tiempoElegidoString);
+
                 Toast.makeText(PantallaPrincipal.this, "Terminaste de estudiar: " + tema , Toast.LENGTH_SHORT).show();
+
+                android.content.SharedPreferences preferencias = getSharedPreferences("MisSesiones", MODE_PRIVATE);
+                String correoActual = preferencias.getString("correoUsuario", "");
+                if ((correoActual == null || correoActual.isEmpty()) && com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser() != null) {
+                    correoActual = com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser().getEmail();
+                }
+
+                com.example.salvadordesemestres.vistas.db.UsuarioDbHelper dbHelper = new com.example.salvadordesemestres.vistas.db.UsuarioDbHelper(PantallaPrincipal.this);
+                dbHelper.insertarSesion(correoActual, ultimoTemaTerminado, "Sesión completada", ultimoTiempoTerminado);
+
+                DatabaseReference mDatabase = FirebaseDatabase.getInstance("https://salvadordesemestres-9d9fb-default-rtdb.firebaseio.com").getReference("sesiones");
+                String key = mDatabase.push().getKey();
+                if (key != null) {
+                    SesionEstudio sesionNube = new SesionEstudio(key, correoActual, ultimoTemaTerminado, "Sesión completada", ultimoTiempoTerminado);
+                    mDatabase.child(key).setValue(sesionNube);
+                    ultimaClaveFirebase = key;
+                }
             }
 
             @Override
             public void onTick(long tiempoRestante) {
                 tiempoMilisegundos = tiempoRestante;
                 actualizarTextoCronometro();
-
             }
         }.start();
 
