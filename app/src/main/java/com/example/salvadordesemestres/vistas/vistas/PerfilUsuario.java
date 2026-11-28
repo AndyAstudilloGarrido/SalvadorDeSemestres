@@ -14,6 +14,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.salvadordesemestres.R;
+import com.google.firebase.auth.FirebaseAuth;
 
 /**
  * Activity que muestra las estadísticas globales del usuario (sesiones y minutos)
@@ -113,6 +114,9 @@ public class PerfilUsuario extends AppCompatActivity {
                                     android.widget.Toast.makeText(PerfilUsuario.this, "Cuenta eliminada", android.widget.Toast.LENGTH_SHORT).show();
                                     preferencias.edit().clear().apply();
 
+                                    FirebaseAuth.getInstance().signOut();
+                                    preferencias.edit().clear().apply();
+
                                     Intent intent = new Intent(PerfilUsuario.this, MainActivity.class);
                                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                                     startActivity(intent);
@@ -134,6 +138,8 @@ public class PerfilUsuario extends AppCompatActivity {
         btnCerrarSesion.setOnClickListener(new View.OnClickListener(){
             @Override
             public void onClick(android.view.View v) {
+                FirebaseAuth.getInstance().signOut();
+
                 preferencias.edit().clear().apply();
 
                 android.widget.Toast.makeText(PerfilUsuario.this, "Cerrando sesión", Toast.LENGTH_SHORT).show();

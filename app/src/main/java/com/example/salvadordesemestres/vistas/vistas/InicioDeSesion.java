@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import com.google.firebase.auth.FirebaseAuth;
 
 import com.example.salvadordesemestres.R;
 import com.example.salvadordesemestres.vistas.db.UsuarioContract;
@@ -21,7 +22,7 @@ import com.example.salvadordesemestres.vistas.db.UsuarioContract;
  */
 
 public class InicioDeSesion extends AppCompatActivity{
-
+    private FirebaseAuth mAuth;
     EditText etCorreo;
     EditText etContrasena;
 
@@ -32,6 +33,7 @@ public class InicioDeSesion extends AppCompatActivity{
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_inicio_de_sesion);
+        mAuth = FirebaseAuth.getInstance();
         getWindow().setFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE, android.view.WindowManager.LayoutParams.FLAG_SECURE);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
@@ -65,55 +67,66 @@ public class InicioDeSesion extends AppCompatActivity{
 
                 Toast.makeText(InicioDeSesion.this, "Verificando datos", Toast.LENGTH_SHORT).show();
 
-                java.util.concurrent.ExecutorService executor = java.util.concurrent.Executors.newSingleThreadExecutor();
-                android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+                mAuth.signInWithEmailAndPassword(correo, contrasena)
+                        .addOnCompleteListener(InicioDeSesion.this, task -> {
+                            if (task.isSuccessful()) {
+                                SharedPreferences preferencias = getSharedPreferences("MisSesiones", MODE_PRIVATE);
+                                SharedPreferences.Editor editor = preferencias.edit();
+                                editor.putBoolean("estaLogueado", true);
+                                editor.putString("correoUsuario", correo);
+                                editor.apply();
 
-                executor.execute(new Runnable() {
-                    @Override
-                    public void run() {
-                        com.example.salvadordesemestres.vistas.db.UsuarioDbHelper dbHelper = new com.example.salvadordesemestres.vistas.db.UsuarioDbHelper(InicioDeSesion.this);
-                        android.database.sqlite.SQLiteDatabase db = dbHelper.getReadableDatabase();
-                        String claveEncriptada = com.example.salvadordesemestres.vistas.db.UsuarioDbHelper.encriptarPBKDF2(contrasena);
+                                Toast.makeText(InicioDeSesion.this, "Iniciando sesión...", Toast.LENGTH_SHORT).show();
 
+                                Intent intent = new Intent(InicioDeSesion.this, PantallaPrincipal.class);
+                                startActivity(intent);
+                                finish();
+                            } else {
+                                java.util.concurrent.ExecutorService executor = java.util.concurrent.Executors.newSingleThreadExecutor();
+                                android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
 
-                        String[] projection = { com.example.salvadordesemestres.vistas.db.UsuarioContract.UsuarioEntry._ID };
-                        String selection = com.example.salvadordesemestres.vistas.db.UsuarioContract.UsuarioEntry.COLUMN_CORREO + " = ? AND " +
-                                com.example.salvadordesemestres.vistas.db.UsuarioContract.UsuarioEntry.COLUMN_CONTRASENA + " = ?";
-                        String[] selectionArgs = { correo, claveEncriptada };
+                                executor.execute(() -> {
+                                    com.example.salvadordesemestres.vistas.db.UsuarioDbHelper dbHelper = new com.example.salvadordesemestres.vistas.db.UsuarioDbHelper(InicioDeSesion.this);
+                                    android.database.sqlite.SQLiteDatabase db = dbHelper.getReadableDatabase();
+                                    String claveEncriptada = com.example.salvadordesemestres.vistas.db.UsuarioDbHelper.encriptarPBKDF2(contrasena);
 
-                        android.database.Cursor cursor = db.query(
-                                com.example.salvadordesemestres.vistas.db.UsuarioContract.UsuarioEntry.TABLE_NAME,
-                                projection, selection, selectionArgs, null, null, null
-                        );
+                                    String[] projection = { com.example.salvadordesemestres.vistas.db.UsuarioContract.UsuarioEntry._ID };
+                                    String selection = com.example.salvadordesemestres.vistas.db.UsuarioContract.UsuarioEntry.COLUMN_CORREO + " = ? AND " +
+                                            com.example.salvadordesemestres.vistas.db.UsuarioContract.UsuarioEntry.COLUMN_CONTRASENA + " = ?";
+                                    String[] selectionArgs = { correo, claveEncriptada };
 
-                        final boolean existeUsuario = cursor.getCount() > 0;
+                                    android.database.Cursor cursor = db.query(
+                                            com.example.salvadordesemestres.vistas.db.UsuarioContract.UsuarioEntry.TABLE_NAME,
+                                            projection, selection, selectionArgs, null, null, null
+                                    );
 
-                        cursor.close();
-                        db.close();
+                                    final boolean existeUsuario = cursor.getCount() > 0;
+                                    cursor.close();
+                                    db.close();
 
-                        handler.post(new Runnable() {
-                            @Override
-                            public void run() {
-                                if (existeUsuario) {
-                                    android.content.SharedPreferences preferencias = getSharedPreferences("MisSesiones", MODE_PRIVATE);
-                                    android.content.SharedPreferences.Editor editor = preferencias.edit();
-                                    editor.putBoolean("estaLogueado", true);
-                                    editor.putString("correoUsuario", correo);
-                                    editor.apply();
+                                    handler.post(() -> {
+                                        if (existeUsuario) {
+                                            SharedPreferences preferencias = getSharedPreferences("MisSesiones", MODE_PRIVATE);
+                                            SharedPreferences.Editor editor = preferencias.edit();
+                                            editor.putBoolean("estaLogueado", true);
+                                            editor.putString("correoUsuario", correo);
+                                            editor.apply();
 
-                                    Toast.makeText(InicioDeSesion.this, "Iniciando sesion", Toast.LENGTH_SHORT).show();
+                                            Toast.makeText(InicioDeSesion.this, "Iniciando sesión", Toast.LENGTH_SHORT).show();
 
-                                    android.content.Intent intent = new android.content.Intent(InicioDeSesion.this, PantallaPrincipal.class);
-                                    startActivity(intent);
-                                    finish();
-                                } else {
-                                    Toast.makeText(InicioDeSesion.this, "Correo o contraseña incorrectos", Toast.LENGTH_SHORT).show();
-                                }
+                                            Intent intent = new Intent(InicioDeSesion.this, PantallaPrincipal.class);
+                                            startActivity(intent);
+                                            finish();
+                                        } else {
+                                            String errorMsg = task.getException() != null ? task.getException().getMessage() : "Usuario o Contraseña Incorrecta";
+                                            Toast.makeText(InicioDeSesion.this, "Error: " + errorMsg, Toast.LENGTH_LONG).show();
+                                        }
+                                    });
+                                });
                             }
                         });
-                    }
-                });
             }
         });
     }
 }
+
