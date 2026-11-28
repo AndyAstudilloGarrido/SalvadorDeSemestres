@@ -15,6 +15,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.salvadordesemestres.R;
 import com.example.salvadordesemestres.vistas.db.UsuarioContract;
+import com.google.firebase.auth.FirebaseAuth;
 
 /**
  * Activity que permite registrar nuevas cuentas de usuario,
@@ -24,7 +25,7 @@ import com.example.salvadordesemestres.vistas.db.UsuarioContract;
  * @throws Exception no cuenta con exceptiones controladas.
  */
 public class RegistroDeUsuarios extends AppCompatActivity {
-
+    private FirebaseAuth mAuth;
     EditText etNombreUsuario;
     EditText etGmail;
     EditText etContrasena;
@@ -36,6 +37,7 @@ public class RegistroDeUsuarios extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_registro_de_usuarios);
+        mAuth = FirebaseAuth.getInstance();
         getWindow().setFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE, android.view.WindowManager.LayoutParams.FLAG_SECURE);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -68,29 +70,32 @@ public class RegistroDeUsuarios extends AppCompatActivity {
                     return;
                 }
 
-                com.example.salvadordesemestres.vistas.db.UsuarioDbHelper dbHelper = new com.example.salvadordesemestres.vistas.db.UsuarioDbHelper(RegistroDeUsuarios.this);
-                android.database.sqlite.SQLiteDatabase db = dbHelper.getWritableDatabase();
-                String claveEncriptada = com.example.salvadordesemestres.vistas.db.UsuarioDbHelper.encriptarPBKDF2(contrasena);
+                mAuth.createUserWithEmailAndPassword(correo, contrasena)
+                        .addOnCompleteListener(RegistroDeUsuarios.this, task -> {
+                            if (task.isSuccessful()) {
+                                Toast.makeText(RegistroDeUsuarios.this, "Registrado con exito", Toast.LENGTH_SHORT).show();
 
-                android.content.ContentValues values = new android.content.ContentValues();
-                values.put(UsuarioContract.UsuarioEntry.COLUMN_NOMBRE, nombre);
-                values.put(UsuarioContract.UsuarioEntry.COLUMN_CORREO, correo);
-                values.put(UsuarioContract.UsuarioEntry.COLUMN_CONTRASENA, claveEncriptada);
-                values.put(UsuarioContract.UsuarioEntry.CLUMN_TELEFONO, telefono);
+                                com.example.salvadordesemestres.vistas.db.UsuarioDbHelper dbHelper = new com.example.salvadordesemestres.vistas.db.UsuarioDbHelper(RegistroDeUsuarios.this);
+                                android.database.sqlite.SQLiteDatabase db = dbHelper.getWritableDatabase();
+                                String claveEncriptada = com.example.salvadordesemestres.vistas.db.UsuarioDbHelper.encriptarPBKDF2(contrasena);
 
-                long newRowId = db.insert(UsuarioContract.UsuarioEntry.TABLE_NAME, null, values);
+                                android.content.ContentValues values = new android.content.ContentValues();
+                                values.put(UsuarioContract.UsuarioEntry.COLUMN_NOMBRE, nombre);
+                                values.put(UsuarioContract.UsuarioEntry.COLUMN_CORREO, correo);
+                                values.put(UsuarioContract.UsuarioEntry.COLUMN_CONTRASENA, claveEncriptada);
+                                values.put(UsuarioContract.UsuarioEntry.CLUMN_TELEFONO, telefono);
 
-                if (newRowId != -1){
-                    Toast.makeText(RegistroDeUsuarios.this, "Registrado con exito ", Toast.LENGTH_SHORT).show();
+                                db.insert(UsuarioContract.UsuarioEntry.TABLE_NAME, null, values);
+                                db.close();
 
-                    Intent intent = new Intent(RegistroDeUsuarios.this, InicioDeSesion.class);
-                    startActivity(intent);
-                    finish();
-                } else {
-                    Toast.makeText(RegistroDeUsuarios.this, "Error: El correoo ya esta registrado", Toast.LENGTH_SHORT).show();
-                }
-
-                db.close();
+                                Intent intent = new Intent(RegistroDeUsuarios.this, InicioDeSesion.class);
+                                startActivity(intent);
+                                finish();
+                            } else {
+                                String errorMsg = task.getException() != null ? task.getException().getMessage() : "Error en registro";
+                                Toast.makeText(RegistroDeUsuarios.this, "Error Firebase: " + errorMsg, Toast.LENGTH_LONG).show();
+                            }
+                        });
 
             }
         });
