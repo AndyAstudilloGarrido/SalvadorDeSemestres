@@ -1,5 +1,6 @@
 package com.example.salvadordesemestres.vistas.db;
 
+import android.content.ContentValues;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
@@ -12,7 +13,7 @@ import android.database.sqlite.SQLiteOpenHelper;
  */
 public class UsuarioDbHelper extends SQLiteOpenHelper {
 
-    public static final int DATABASE_VERSION = 2;
+    public static final int DATABASE_VERSION = 3;
     public static final String DATABASE_NAME = "SalvadroDeSemestres.db";
 
     private static final String SQL_CREATE_USUARIOS =
@@ -22,6 +23,12 @@ public class UsuarioDbHelper extends SQLiteOpenHelper {
                     UsuarioContract.UsuarioEntry.COLUMN_CORREO + " TEXT UNIQUE NOT NULL, " +
                     UsuarioContract.UsuarioEntry.COLUMN_CONTRASENA + " TEXT NOT NULL, " +
                     UsuarioContract.UsuarioEntry.CLUMN_TELEFONO + " TEXT)";
+
+    private static final String SQL_CREATE_RAMOS =
+            "CREATE TABLE " + UsuarioContract.RamoEntry.TABLE_NAME + " (" +
+                    UsuarioContract.RamoEntry._ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                    UsuarioContract.RamoEntry.COLUMN_CORREO_USUARIO + " TEXT NOT NULL, " +
+                    UsuarioContract.RamoEntry.COLUMN_NOMBRE_RAMO + " TEXT NOT NULL)";
 
     private static final String SQL_CREATE_SESIONES =
             "CREATE TABLE " + UsuarioContract.SesionEntry.TABLE_NAME + " (" +
@@ -53,6 +60,7 @@ public class UsuarioDbHelper extends SQLiteOpenHelper {
     @Override
     public void onCreate(SQLiteDatabase db){
         db.execSQL(SQL_CREATE_USUARIOS);
+        db.execSQL(SQL_CREATE_RAMOS);
         db.execSQL(SQL_CREATE_SESIONES);
     }
     /**
@@ -177,6 +185,15 @@ public class UsuarioDbHelper extends SQLiteOpenHelper {
                 null, null,
                 UsuarioContract.SesionEntry._ID + " DESC"
         );
+    }
+
+    public void guardarRamo(String correoUsuario, String nombreRamo) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(UsuarioContract.RamoEntry.COLUMN_CORREO_USUARIO, correoUsuario);
+        values.put(UsuarioContract.RamoEntry.COLUMN_NOMBRE_RAMO, nombreRamo);
+        db.insert(UsuarioContract.RamoEntry.TABLE_NAME, null, values);
+        db.close();
     }
 
 }

@@ -30,7 +30,11 @@ public final class UsuarioContract {
         public static final String CLUMN_TELEFONO = "telefono";
     }
 
-
+    public static class RamoEntry implements BaseColumns {
+        public static final String TABLE_NAME = "ramos";
+        public static final String COLUMN_CORREO_USUARIO = "correo_usuario";
+        public static final String COLUMN_NOMBRE_RAMO = "nombre_ramo";
+    }
     public static class SesionEntry implements BaseColumns {
         public static final String TABLE_NAME = "sesiones_estudio";
 

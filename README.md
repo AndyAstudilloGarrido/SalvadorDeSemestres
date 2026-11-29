@@ -40,8 +40,14 @@ Una aplicación móvil para Android creada para ayudar a los estudiantes a organ
 *   **Hilos:** Para buscar a los usuarios en la base de datos sin que la pantalla se quede pegada mientras busca.
 
 ---
+## Integración con Google Firebase (Arquitectura Híbrida)
 
-## Arquitectura del Proyecto
+La aplicación utiliza una arquitectura híbrida que combina el almacenamiento local (SQLite) con la nube de Google Firebase:
+
+*   **Firebase Authentication:** Registro e Inicio de sesión en la nube para autenticar usuarios de forma segura.
+*   **Firebase Realtime Database (NoSQL):** Guardado de las sesiones de estudio en tiempo real en la nube (`push().setValue()`) y lectura reactiva en el Historial con `ValueEventListener`.
+*   **Reglas de Seguridad:** Configuración de reglas de acceso en la nube (`auth != null`) para que solo usuarios logueados puedan guardar o ver información.
+
 
 
 ## Arquitectura del Proyecto

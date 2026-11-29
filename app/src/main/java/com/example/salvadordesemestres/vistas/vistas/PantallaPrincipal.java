@@ -228,6 +228,7 @@ public class PantallaPrincipal extends AppCompatActivity implements SensorEventL
 
                 com.example.salvadordesemestres.vistas.db.UsuarioDbHelper dbHelper = new com.example.salvadordesemestres.vistas.db.UsuarioDbHelper(PantallaPrincipal.this);
                 dbHelper.insertarSesion(correoActual, ultimoTemaTerminado, "Sesión completada", ultimoTiempoTerminado);
+                dbHelper.guardarRamo(correoActual, ultimoTemaTerminado);
 
                 DatabaseReference mDatabase = FirebaseDatabase.getInstance("https://salvadordesemestres-9d9fb-default-rtdb.firebaseio.com").getReference("sesiones");
                 String key = mDatabase.push().getKey();
