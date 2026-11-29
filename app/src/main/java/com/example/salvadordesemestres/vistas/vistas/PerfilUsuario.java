@@ -108,16 +108,16 @@ public class PerfilUsuario extends AppCompatActivity {
         btnEliminarCuenta.setOnClickListener(new android.view.View.OnClickListener() {
             @Override
             public void onClick(android.view.View v) {
-                new androidx.appcompat.app.AlertDialog.Builder(PerfilUsuario.this)
-                        .setTitle("¿Estás seguro?")
-                        .setMessage("Si eliminas tu cuenta, perderas todo tu progreso")
-                        .setPositiveButton("Sí, eliminar", new android.content.DialogInterface.OnClickListener() {
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(PerfilUsuario.this)
+                        .setTitle("¿Eliminar cuenta permanentemente?")
+                        .setMessage("Si eliminas tu cuenta, perderás todo tu progreso e historial. Esta acción no se puede deshacer.")
+                        .setPositiveButton("Sí, eliminar cuenta", new android.content.DialogInterface.OnClickListener() {
                             public void onClick(android.content.DialogInterface dialog, int which) {
                                 int filasBorradas = dbHelper.eliminarUsuario(correoActual);
                                 if (filasBorradas > 0) {
-                                    android.widget.Toast.makeText(PerfilUsuario.this, "Cuenta eliminada", android.widget.Toast.LENGTH_SHORT).show();
-                                    preferencias.edit().clear().apply();
+                                    Toast.makeText(PerfilUsuario.this, "Cuenta eliminada correctamente", Toast.LENGTH_SHORT).show();
 
+                                    // Cerrar sesión en Firebase Auth Nube
                                     FirebaseAuth.getInstance().signOut();
                                     preferencias.edit().clear().apply();
 
@@ -128,7 +128,6 @@ public class PerfilUsuario extends AppCompatActivity {
                             }
                         })
                         .setNegativeButton("Cancelar", null)
-                        .setIcon(android.R.drawable.ic_dialog_alert)
                         .show();
             }
         });
