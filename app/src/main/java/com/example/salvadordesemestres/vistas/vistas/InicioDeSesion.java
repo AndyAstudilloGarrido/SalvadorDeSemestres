@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -25,8 +26,9 @@ public class InicioDeSesion extends AppCompatActivity{
     private FirebaseAuth mAuth;
     EditText etCorreo;
     EditText etContrasena;
-
     Button btnEntrar;
+    TextView tvIrARegistro;
+    Button btnVolverLogin;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +47,27 @@ public class InicioDeSesion extends AppCompatActivity{
         etCorreo = findViewById(R.id.etCorreoInicio);
         etContrasena = findViewById(R.id.etContrasenaInicio);
         btnEntrar = findViewById(R.id.btnEntrar);
+        tvIrARegistro = findViewById(R.id.tvIrARegistro);
+        btnVolverLogin = findViewById(R.id.btnVolverLogin);
+
+        android.view.animation.Animation animEntrada = android.view.animation.AnimationUtils.loadAnimation(this, R.anim.slide_up_fade);
+        findViewById(R.id.cardFormularioLogin).startAnimation(animEntrada);
+
+        tvIrARegistro.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(InicioDeSesion.this, RegistroDeUsuarios.class);
+                startActivity(intent);
+                finish();
+            }
+        });
+
+        btnVolverLogin.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
 
         btnEntrar.setOnClickListener(new View.OnClickListener(){
 
@@ -118,8 +141,8 @@ public class InicioDeSesion extends AppCompatActivity{
                                             startActivity(intent);
                                             finish();
                                         } else {
-                                            String errorMsg = task.getException() != null ? task.getException().getMessage() : "Usuario o Contraseña Incorrecta";
-                                            Toast.makeText(InicioDeSesion.this, "Error: " + errorMsg, Toast.LENGTH_LONG).show();
+                                            String errorAmigable = traducirErrorFirebase(task.getException());
+                                            Toast.makeText(InicioDeSesion.this, errorAmigable, Toast.LENGTH_LONG).show();
                                         }
                                     });
                                 });
@@ -127,6 +150,22 @@ public class InicioDeSesion extends AppCompatActivity{
                         });
             }
         });
+
+    }
+    /**
+     * Convierte los errores de registro de Firebase a español.
+     */
+    private String traducirErrorFirebase(Exception e) {
+        if (e == null || e.getMessage() == null) return "El correo o la contraseña son incorrectos";
+        String msg = e.getMessage().toLowerCase();
+
+        if (msg.contains("badly formatted") || msg.contains("invalid-email")) {
+            return "El correo debe tener un formato válido (como: usuario@gmail.com).";
+        } else if (msg.contains("password") || msg.contains("user-not-found") || msg.contains("invalid-credential")) {
+            return "El correo o la contraseña son incorrectos.";
+        } else {
+            return "El correo o la contraseña son incorrectos.";
+        }
     }
 }
 

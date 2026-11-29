@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -31,6 +32,8 @@ public class RegistroDeUsuarios extends AppCompatActivity {
     EditText etContrasena;
     EditText etTelefono;
     Button btnRegistrar;
+    TextView tvIrALogin;
+    Button btnVolverRegistro;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,6 +53,24 @@ public class RegistroDeUsuarios extends AppCompatActivity {
         etContrasena = findViewById(R.id.Contrasena);
         etTelefono = findViewById(R.id.Telefono);
         btnRegistrar = findViewById(R.id.btnRegistrar);
+        tvIrALogin = findViewById(R.id.tvIrALogin);
+        btnVolverRegistro = findViewById(R.id.btnVolverRegistro);
+
+        tvIrALogin.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(RegistroDeUsuarios.this, InicioDeSesion.class);
+                startActivity(intent);
+                finish();
+            }
+        });
+
+        btnVolverRegistro.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
 
         /**
          * Captura los datos ingresados y realiza un Insert a SQLite.
@@ -92,12 +113,31 @@ public class RegistroDeUsuarios extends AppCompatActivity {
                                 startActivity(intent);
                                 finish();
                             } else {
-                                String errorMsg = task.getException() != null ? task.getException().getMessage() : "Error en registro";
-                                Toast.makeText(RegistroDeUsuarios.this, "Error Firebase: " + errorMsg, Toast.LENGTH_LONG).show();
+                                String errorAmigable = traducirErrorFirebaseRegistro(task.getException());
+                                Toast.makeText(RegistroDeUsuarios.this, errorAmigable, Toast.LENGTH_LONG).show();
                             }
                         });
 
             }
         });
+        android.view.animation.Animation animEntrada = android.view.animation.AnimationUtils.loadAnimation(this, R.anim.slide_up_fade);
+        findViewById(R.id.cardFormularioRegistro).startAnimation(animEntrada);
+    }
+    /**
+     * Convierte los errores de registro de Firebase a español.
+     */
+    private String traducirErrorFirebaseRegistro(Exception e) {
+        if (e == null || e.getMessage() == null) return "No se pudo crear la cuenta. Intenta de nuevo.";
+        String msg = e.getMessage().toLowerCase();
+
+        if (msg.contains("badly formatted") || msg.contains("invalid-email")) {
+            return "El correo debe tener un formato válido (ejemplo: usuario@gmail.com).";
+        } else if (msg.contains("already in use") || msg.contains("already-in-use")) {
+            return "Este correo ya está registrado por otro usuario.";
+        } else if (msg.contains("at least 6 characters") || msg.contains("weak-password")) {
+            return "La contraseña debe tener al menos 6 caracteres.";
+        } else {
+            return "Error al registrar la cuenta: " + e.getLocalizedMessage();
+        }
     }
 }

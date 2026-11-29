@@ -52,6 +52,10 @@ public class PerfilUsuario extends AppCompatActivity {
         btnEliminarCuenta = findViewById(R.id.btnEliminarCuenta);
         btnCerrarSesion = findViewById(R.id.btnCerrarSesion);
 
+        android.view.animation.Animation animEntrada = android.view.animation.AnimationUtils.loadAnimation(this, R.anim.slide_up_fade);
+        findViewById(R.id.cardAvatar).startAnimation(animEntrada);
+        findViewById(R.id.cardAcciones).startAnimation(animEntrada);
+
 
         Intent intent = getIntent();
 

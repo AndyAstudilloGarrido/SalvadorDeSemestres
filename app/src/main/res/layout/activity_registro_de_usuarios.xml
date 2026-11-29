@@ -13,7 +13,7 @@
         android:id="@+id/tvTituloRegistro"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="16dp"
         android:text="Registro de Usuario"
         android:textColor="@color/text_dark"
         android:textSize="28sp"
@@ -23,9 +23,10 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardFormularioRegistro"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="16dp"
         app:cardBackgroundColor="@color/card_bg"
         app:cardCornerRadius="24dp"
         app:cardElevation="8dp"
@@ -43,8 +44,9 @@
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
+                android:layout_marginBottom="10dp"
                 android:hint="Nombre de usuario"
+                app:hintTextColor="@color/text_muted"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 app:boxCornerRadiusTopStart="12dp"
                 app:boxCornerRadiusBottomEnd="12dp"
@@ -55,6 +57,7 @@
                     android:id="@+id/NombreUsuario"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:textColor="@color/text_dark"
                     android:inputType="text" />
 
             </com.google.android.material.textfield.TextInputLayout>
@@ -62,8 +65,9 @@
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:hint="Gmail"
+                android:layout_marginBottom="10dp"
+                android:hint="Gmail (usuario@gmail.com)"
+                app:hintTextColor="@color/text_muted"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 app:boxCornerRadiusTopStart="12dp"
                 app:boxCornerRadiusBottomEnd="12dp"
@@ -74,6 +78,7 @@
                     android:id="@+id/Gmail"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:textColor="@color/text_dark"
                     android:inputType="textEmailAddress" />
 
             </com.google.android.material.textfield.TextInputLayout>
@@ -81,8 +86,9 @@
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:hint="Contraseña"
+                android:layout_marginBottom="10dp"
+                android:hint="Contraseña (mínimo 6 caracteres)"
+                app:hintTextColor="@color/text_muted"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 app:boxCornerRadiusTopStart="12dp"
                 app:boxCornerRadiusBottomEnd="12dp"
@@ -93,6 +99,7 @@
                     android:id="@+id/Contrasena"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:textColor="@color/text_dark"
                     android:inputType="textPassword" />
 
             </com.google.android.material.textfield.TextInputLayout>
@@ -101,6 +108,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Teléfono"
+                app:hintTextColor="@color/text_muted"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 app:boxCornerRadiusTopStart="12dp"
                 app:boxCornerRadiusBottomEnd="12dp"
@@ -111,6 +119,7 @@
                     android:id="@+id/Telefono"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:textColor="@color/text_dark"
                     android:inputType="phone" />
 
             </com.google.android.material.textfield.TextInputLayout>
@@ -119,7 +128,7 @@
                 android:id="@+id/btnRegistrar"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="16dp"
                 android:text="Registrarse"
                 android:textSize="16sp"
                 android:textStyle="bold"
@@ -127,8 +136,34 @@
                 app:cornerRadius="12dp"
                 app:elevation="4dp" />
 
+            <TextView
+                android:id="@+id/tvIrALogin"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="12dp"
+                android:padding="8dp"
+                android:text="¿Ya tienes cuenta? Inicia Sesión aquí"
+                android:textColor="@color/primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
         </LinearLayout>
 
     </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnVolverRegistro"
+        style="?attr/materialButtonOutlinedStyle"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginTop="12dp"
+        android:text="Volver al Inicio"
+        android:textColor="@color/text_muted"
+        app:cornerRadius="14dp"
+        app:strokeColor="@color/text_muted"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/cardFormularioRegistro" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

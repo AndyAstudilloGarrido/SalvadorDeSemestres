@@ -143,6 +143,7 @@ public class PantallaPrincipal extends AppCompatActivity implements SensorEventL
                     tiempoMilisegundos = 0;
                     tvCronometro.setText("00:00");
                     btnIniciarTimer.setText("Empezar a Estudiar");
+                    tvCronometro.clearAnimation();
                     Toast.makeText(PantallaPrincipal.this, "No dejes de Estudiar, Retómalo cuando puedas", Toast.LENGTH_SHORT).show();
                 } else {
                     Toast.makeText(PantallaPrincipal.this, "No estas estudiando, ¿que quieres detener?", Toast.LENGTH_SHORT).show();
@@ -196,6 +197,9 @@ public class PantallaPrincipal extends AppCompatActivity implements SensorEventL
                 startActivity(intent);
             }
         });
+
+        android.view.animation.Animation animEntrada = android.view.animation.AnimationUtils.loadAnimation(this, R.anim.slide_up_fade);
+        findViewById(R.id.cardCronometro).startAnimation(animEntrada);
     }
 
     /**
@@ -245,6 +249,9 @@ public class PantallaPrincipal extends AppCompatActivity implements SensorEventL
                 actualizarTextoCronometro();
             }
         }.start();
+
+        android.view.animation.Animation animPulso = android.view.animation.AnimationUtils.loadAnimation(PantallaPrincipal.this, R.anim.pulso_reloj);
+        tvCronometro.startAnimation(animPulso);
 
         cronometroCorriendo = true;
         Toast.makeText(this, "Empezando a estudiar: " + tema, Toast.LENGTH_SHORT).show();
