@@ -7,6 +7,7 @@ import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -15,13 +16,14 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.salvadordesemestres.R;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
 /**
- * Activity que muestra las estadísticas globales del usuario (sesiones y minutos)
- * y permite gestionar la cuenta, como cambiar clave, eliminar la cuenta y cerrar sesion.
- * @param Ninguno
- * @return void no retorna nada
- * @throws Exception no cuenta con exceptiones controladas.
+ * Activity que calcula y muestra las estadísticas reales del usuario desde Firebase Nube.
  */
 public class PerfilUsuario extends AppCompatActivity {
 
@@ -32,7 +34,6 @@ public class PerfilUsuario extends AppCompatActivity {
     Button btnVolver;
     Button btnActualizarClave;
     Button btnEliminarCuenta;
-
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,22 +57,43 @@ public class PerfilUsuario extends AppCompatActivity {
         findViewById(R.id.cardAvatar).startAnimation(animEntrada);
         findViewById(R.id.cardAcciones).startAnimation(animEntrada);
 
+        android.content.SharedPreferences preferencias = getSharedPreferences("MisSesiones", MODE_PRIVATE);
+        String correoActual = preferencias.getString("correoUsuario", "");
 
-        Intent intent = getIntent();
+        DatabaseReference mDatabase = FirebaseDatabase.getInstance("https://salvadordesemestres-9d9fb-default-rtdb.firebaseio.com").getReference("sesiones");
+        mDatabase.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                int contadorSesiones = 0;
+                int sumaMinutos = 0;
 
-        int sesiones = DatosGlobales.totalSesiones;
-        int minutos = DatosGlobales.totalMinutos;
+                for (DataSnapshot childSnapshot : snapshot.getChildren()) {
+                    SesionEstudio sesion = childSnapshot.getValue(SesionEstudio.class);
+                    if (sesion != null && sesion.getCorreoUsuario() != null) {
+                        if (sesion.getCorreoUsuario().equalsIgnoreCase(correoActual)) {
+                            contadorSesiones++;
 
-        tvTotalSesiones.setText("Sesiones completas: " + sesiones);
-        tvTotalMinutos.setText("Minutos estudiados: " + minutos);
+                            if (sesion.getTiempo() != null) {
+                                String soloNumeros = sesion.getTiempo().replaceAll("[^0-9]", "");
+                                if (!soloNumeros.isEmpty()) {
+                                    sumaMinutos += Integer.parseInt(soloNumeros);
+                                }
+                            }
+                        }
+                    }
+                }
 
+                tvTotalSesiones.setText("Sesiones completas: " + contadorSesiones);
+                tvTotalMinutos.setText("Minutos estudiados: " + sumaMinutos);
+            }
 
-        /**
-         * Cierra la pantalla de Perfil y regresa a la vista anterior.
-         * @param v La vista (botón) que fue pulsado
-         * @return void no retorna valor alguno
-         * @throws no cuenta con exceptiones controladas
-         */
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                tvTotalSesiones.setText("Sesiones completas: " + DatosGlobales.totalSesiones);
+                tvTotalMinutos.setText("Minutos estudiados: " + DatosGlobales.totalMinutos);
+            }
+        });
+
         btnVolver.setOnClickListener(new View.OnClickListener(){
             @Override
             public void onClick(android.view.View v){
@@ -79,18 +101,8 @@ public class PerfilUsuario extends AppCompatActivity {
             }
         });
 
-        android.content.SharedPreferences preferencias = getSharedPreferences("MisSesiones", MODE_PRIVATE);
-        String correoActual = preferencias.getString("correoUsuario", "");
-
-
         com.example.salvadordesemestres.vistas.db.UsuarioDbHelper dbHelper = new com.example.salvadordesemestres.vistas.db.UsuarioDbHelper(this);
 
-        /**
-         * Redirige al usuario a la vista para cambiar su contraseña.
-         * @param v La vista (botón) que fue pulsado
-         * @return void no retorna valor alguno
-         * @throws no cuenta con exceptiones controladas
-         */
         btnActualizarClave.setOnClickListener(new android.view.View.OnClickListener() {
             @Override
             public void onClick(android.view.View v) {
@@ -99,12 +111,6 @@ public class PerfilUsuario extends AppCompatActivity {
             }
         });
 
-        /**
-         * Despliega un cuadro de alerta para confirmar y eliminar la cuenta del usuario en SQLite.
-         * @param v La vista (botón) que fue pulsado
-         * @return void no retorna valor alguno
-         * @throws no cuenta con exceptiones controladas
-         */
         btnEliminarCuenta.setOnClickListener(new android.view.View.OnClickListener() {
             @Override
             public void onClick(android.view.View v) {
@@ -117,7 +123,6 @@ public class PerfilUsuario extends AppCompatActivity {
                                 if (filasBorradas > 0) {
                                     Toast.makeText(PerfilUsuario.this, "Cuenta eliminada correctamente", Toast.LENGTH_SHORT).show();
 
-                                    // Cerrar sesión en Firebase Auth Nube
                                     FirebaseAuth.getInstance().signOut();
                                     preferencias.edit().clear().apply();
 
@@ -132,27 +137,17 @@ public class PerfilUsuario extends AppCompatActivity {
             }
         });
 
-        /**
-         * Borra la sesión activa de SharedPreferences y redirige al inicio cerrando todas las vistas.
-         * @param v La vista (botón) que fue pulsado
-         * @return void no retorna valor alguno
-         * @throws no cuenta con exceptiones controladas
-         */
         btnCerrarSesion.setOnClickListener(new View.OnClickListener(){
             @Override
             public void onClick(android.view.View v) {
                 FirebaseAuth.getInstance().signOut();
-
                 preferencias.edit().clear().apply();
 
-                android.widget.Toast.makeText(PerfilUsuario.this, "Cerrando sesión", Toast.LENGTH_SHORT).show();
+                Toast.makeText(PerfilUsuario.this, "Cerrando sesión", Toast.LENGTH_SHORT).show();
                 Intent intent = new Intent(PerfilUsuario.this, MainActivity.class);
-
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-
                 startActivity(intent);
                 finish();
-
             }
         });
     }

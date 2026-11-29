@@ -47,6 +47,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
                 android:hint="¿Qué vas a estudiar hoy?"
+                android:textColorHint="#334155"
+                app:hintTextColor="@color/primary"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 app:boxCornerRadiusTopStart="12dp"
                 app:boxCornerRadiusBottomEnd="12dp"
@@ -57,6 +59,8 @@
                     android:id="@+id/etTemaEstudio"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:textColor="@color/text_dark"
+                    android:textSize="16sp"
                     android:inputType="text" />
 
             </com.google.android.material.textfield.TextInputLayout>
@@ -65,8 +69,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Duración de la sesión:"
-                android:textColor="@color/text_muted"
-                android:textSize="14sp"
+                android:textColor="@color/text_dark"
+                android:textSize="15sp"
+                android:textStyle="bold"
                 android:layout_gravity="start"
                 android:layout_marginTop="4dp"/>
 
@@ -91,29 +96,34 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnIniciarTimer"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="56dp"
                 android:text="Empezar a Estudiar"
+                android:textColor="#FFFFFF"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 app:backgroundTint="@color/primary"
-                app:cornerRadius="12dp"
+                app:cornerRadius="14dp"
                 app:elevation="4dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDetenerTimer"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="8dp"
+                android:layout_height="56dp"
+                android:layout_marginTop="10dp"
                 android:text="Detener Estudio"
-                android:textSize="15sp"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold"
                 app:backgroundTint="@color/danger"
-                app:cornerRadius="12dp" />
+                app:cornerRadius="14dp" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:hint="¿Qué aprendiste hoy?"
+                android:textColorHint="#334155"
+                app:hintTextColor="@color/primary"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 app:boxCornerRadiusTopStart="12dp"
                 app:boxCornerRadiusBottomEnd="12dp"
@@ -124,6 +134,8 @@
                     android:id="@+id/etDescripcionFinal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:textColor="@color/text_dark"
+                    android:textSize="16sp"
                     android:inputType="textMultiLine" />
 
             </com.google.android.material.textfield.TextInputLayout>
@@ -136,13 +148,16 @@
         android:id="@+id/btnIrHistorial"
         style="?attr/materialButtonOutlinedStyle"
         android:layout_width="0dp"
-        android:layout_height="50dp"
+        android:layout_height="52dp"
         android:layout_marginTop="16dp"
         android:layout_marginEnd="8dp"
         android:text="Historial"
         android:textColor="@color/primary"
+        android:textSize="15sp"
+        android:textStyle="bold"
         app:cornerRadius="14dp"
         app:strokeColor="@color/primary"
+        app:strokeWidth="2dp"
         app:layout_constraintEnd_toStartOf="@+id/btnIrPerfil"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/cardCronometro" />
@@ -150,11 +165,13 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnIrPerfil"
         android:layout_width="0dp"
-        android:layout_height="50dp"
+        android:layout_height="52dp"
         android:layout_marginStart="8dp"
         android:layout_marginTop="16dp"
         android:text="Mi Perfil"
+        android:textColor="#FFFFFF"
         android:textSize="15sp"
+        android:textStyle="bold"
         app:backgroundTint="@color/accent"
         app:cornerRadius="14dp"
         app:layout_constraintEnd_toEndOf="parent"

@@ -46,7 +46,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 android:hint="Correo o Gmail"
-                app:hintTextColor="@color/text_muted"
+                android:textColorHint="#334155"
+                app:hintTextColor="@color/primary"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 app:boxCornerRadiusTopStart="12dp"
                 app:boxCornerRadiusBottomEnd="12dp"
@@ -58,6 +59,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textColor="@color/text_dark"
+                    android:textSize="16sp"
                     android:inputType="textEmailAddress" />
 
             </com.google.android.material.textfield.TextInputLayout>
@@ -66,7 +68,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Contraseña"
-                app:hintTextColor="@color/text_muted"
+                android:textColorHint="#334155"
+                app:hintTextColor="@color/primary"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 app:boxCornerRadiusTopStart="12dp"
                 app:boxCornerRadiusBottomEnd="12dp"
@@ -78,6 +81,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textColor="@color/text_dark"
+                    android:textSize="16sp"
                     android:inputType="textPassword" />
 
             </com.google.android.material.textfield.TextInputLayout>
@@ -88,6 +92,7 @@
                 android:layout_height="56dp"
                 android:layout_marginTop="24dp"
                 android:text="Entrar"
+                android:textColor="#FFFFFF"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 app:backgroundTint="@color/primary"
@@ -117,7 +122,8 @@
         android:layout_height="50dp"
         android:layout_marginTop="16dp"
         android:text="Volver al Inicio"
-        android:textColor="@color/text_muted"
+        android:textColor="@color/text_dark"
+        android:textStyle="bold"
         app:cornerRadius="14dp"
         app:strokeColor="@color/text_muted"
         app:layout_constraintEnd_toEndOf="parent"
